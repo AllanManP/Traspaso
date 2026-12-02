@@ -1,0 +1,31 @@
+service: remitee-conc-dl
+frameworkVersion: '3.40.0'
+
+provider:
+  name: aws
+  runtime: python3.12
+  versionFunctions: false
+
+  stage: prod
+  region: us-east-1
+
+  environment:
+    SOURCE_BUCKET: sftp-pub-cirrus-prod
+    PREFIJO_ENTRADA: FromSuperApp/BE/pagos-transnacionales/remitee/conciliacion/
+    PREFIJO_PROCESADOS: FromSuperApp/BE/pagos-transnacionales/remitee/procesados/
+    BECH_DL_S3: v3-bech-dl-prod-landing-zone
+    RUTA_DESTINO_DL: shared_bucket/SuperAPP/Remitee_Conciliacion/
+    CIRRUS_STANDARD_REPORT_S3: nvirginia-standard-report-prod
+    REQUIERE_ESCANEO: 'false'   # 'true' si GuardDuty Malware Protection está activo en la carpeta
+    DL_ACL: ''                  # 'bucket-owner-full-control' si Data Lake lo exige en copias entre cuentas
+    DIAS_DESFASE_NOMBRE: '1'    # el nombre lleva la fecha de las transacciones: día de llegada menos 1
+
+
+functions:
+  index:
+    handler: handler.index
+    name: remitee-conc-dl
+    description: PROD, valida, renombra si corresponde y envia a Data Lake el archivo de conciliacion de Remitee
+    timeout: 900
+    memorySize: 128
+    # Sin evento programado: el lambda lo invoca una shell desde crontab a las 05:00 (ver ejecutar_remitee_conc_dl.sh)
